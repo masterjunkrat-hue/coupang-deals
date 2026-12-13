@@ -5,146 +5,143 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>酷澎特價排行</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23ffd800' d='M2 6h28v20H2z'/><path fill='%23c8102e' d='M7 12h18v8H7z'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%231f4fd8' stroke-width='4' stroke-linecap='round'><path d='M16 5v21M7 17l9 9 9-9'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
 <style>
-/* 大賣場貨架：商品站在層板上，黃色價格牌夾在層板前緣 */
+/* 現代簡約：白底、留白、單一強調色（只給降幅） */
 :root {
-  --wall: #dfe6ea; --panel: #f7f9fa; --rail: #aab7bf; --rail-dark: #8796a0;
-  --tag: #ffd800; --price: #c00d28; --ink: #1a2429; --muted: #4d5d66;
-  --price-font: "Bahnschrift", "DIN Condensed", "Arial Narrow", "Microsoft JhengHei UI", sans-serif;
+  --ink: #202327; --soft: #666c73; --surface: #f4f5f6; --line: #e3e5e8; --accent: #1f4fd8;
+  --side: clamp(16px, 3.2vw, 80px);
 }
 * { box-sizing: border-box; }
 body {
-  margin: 0; background: var(--wall); color: var(--ink);
-  font: 16px/1.5 "Microsoft JhengHei UI", "PingFang TC", "Noto Sans TC", sans-serif;
+  margin: 0; background: #fff; color: var(--ink);
+  font: 400 15px/1.5 "Hanken Grotesk", "Microsoft JhengHei UI", "PingFang TC", "Noto Sans TC", sans-serif;
+  font-variant-numeric: tabular-nums;
 }
-button { font: inherit; color: inherit; cursor: pointer; }
-:focus-visible { outline: 3px solid #0b63c4; outline-offset: 2px; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 [hidden] { display: none !important; }
 
-.notice { margin: 0; padding: 10px 32px; background: var(--ink); color: #fff; }
-.notice.error { background: #8f0a1e; }
+.notice { margin: 0; padding: 10px var(--side); background: var(--surface); font-size: 14px; }
+header { padding: 44px var(--side) 0; }
+.mast { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 32px; }
+h1 { margin: 0; font-size: 30px; line-height: 1.3; font-weight: 600; }
+.status { margin: 0; color: var(--soft); }
 
-.layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
-aside { background: var(--panel); padding: 28px 16px; }
-.side { position: sticky; top: 28px; }
-h1 { margin: 0 12px 20px; font-size: 28px; line-height: 1.25; font-weight: 800; }
-.categories { display: grid; gap: 2px; }
-.categories button {
-  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
-  width: 100%; padding: 8px 12px; border: 0; border-radius: 4px; background: none; text-align: left;
+.controls {
+  position: sticky; top: 0; z-index: 1; background: #fff; padding: 0 var(--side); margin-top: 28px;
+  display: flex; align-items: center; justify-content: space-between; gap: 0 48px; border-bottom: 1px solid var(--line);
 }
-.categories button:hover { background: #e4eaed; }
-.categories button[aria-pressed=true] { background: var(--tag); font-weight: 700; }
-.categories button:disabled { color: #6b7a83; cursor: default; background: none; }
-.count { font-family: var(--price-font); font-variant-numeric: tabular-nums; }
+.categories { display: flex; flex-wrap: wrap; gap: 0 26px; }
+.categories button, .sort button { padding: 13px 0; white-space: nowrap; color: var(--soft); }
+.categories button:not(:disabled):hover, .sort button:hover { color: var(--ink); }
+.categories button[aria-pressed=true], .sort button[aria-pressed=true] { color: var(--ink); font-weight: 600; }
+.categories button[aria-pressed=true] { box-shadow: inset 0 -2px var(--ink); }
+.categories button:disabled { opacity: .55; cursor: default; }
+.count { margin-left: 5px; font-size: 13px; font-weight: 400; color: var(--soft); }
+.sort { display: flex; gap: 22px; flex: none; align-self: start; }
 
-main { padding: 28px 32px 48px; min-width: 0; }
-.bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 32px; margin-bottom: 8px; }
-h2 { margin: 0; font-size: 22px; line-height: 1.3; }
-.status { margin: 2px 0 0; color: var(--muted); font-variant-numeric: tabular-nums; }
-.sort { display: flex; background: var(--panel); border-radius: 4px; padding: 3px; }
-.sort button { border: 0; background: none; padding: 7px 16px; border-radius: 3px; white-space: nowrap; }
-.sort button[aria-pressed=true] { background: var(--ink); color: #fff; }
+main { padding: 32px var(--side) 0; }
+.deals { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 44px 24px; --columns: 7; }
+.item { min-width: 0; }
+.item > * { display: flex; flex-direction: column; height: 100%; }
+.item:first-child { grid-column: span 2; grid-row: span 2; }
+.pic { position: relative; aspect-ratio: 1; background: var(--surface); border-radius: 10px; overflow: hidden; }
+.item:first-child .pic { flex: 1 0 auto; }
+.pic img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 9%; object-fit: contain; mix-blend-mode: multiply; }
+.pic svg { position: absolute; inset: 34%; width: 32%; height: 32%; fill: none; stroke: #8d949c; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.pic path { vector-effect: non-scaling-stroke; }
+.rank { position: absolute; z-index: 1; top: 12px; left: 14px; font-size: 16px; line-height: 1.2; font-weight: 600; }
+.name { margin-top: 14px; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+a:hover .name { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.money { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin-top: 4px; }
+.price { font-size: 21px; line-height: 1.4; font-weight: 600; }
+.drop { color: var(--accent); font-weight: 600; white-space: nowrap; }
+.was { color: var(--soft); font-size: 14px; white-space: nowrap; }
+.extra { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 2px; color: var(--soft); font-size: 13px; }
+.item:first-child .rank { font-size: 34px; top: 20px; left: 24px; }
+.item:first-child .name { font-size: 20px; margin-top: 18px; }
+.item:first-child .price { font-size: 36px; line-height: 1.3; }
+.item:first-child .drop { font-size: 20px; }
 
-.shelves { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); }
-.item { display: grid; grid-template-rows: 208px auto; padding-top: 24px; position: relative; }
-.stand { display: flex; align-items: end; justify-content: center; min-height: 0; padding: 0 16px; }
-.stand img { max-width: 100%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply; }
-
-/* 沒有圖片時，用印著分類的紙箱代替 */
-.box {
-  width: var(--w); height: var(--h); background: var(--c); color: #fff; font-weight: 700; font-size: 18px;
-  display: grid; place-items: center; text-align: center; padding: 8px;
-  border-top: 14px solid color-mix(in srgb, var(--c), #fff 28%);
-}
-
-/* 層板橫貫整排，所以畫在每格的同一高度 */
-.front { position: relative; padding: 0 8px; }
-.front::before {
-  content: ""; position: absolute; inset: 0 0 auto; height: 40px;
-  background: var(--rail); border-top: 5px solid #f2f6f8; border-bottom: 3px solid var(--rail-dark);
-}
-.tag {
-  position: relative; display: grid; grid-template-rows: 48px auto 24px; gap: 4px; height: 100%;
-  margin-top: 11px; padding: 10px 12px 10px; background: var(--tag); color: var(--ink);
-  border-radius: 3px; text-decoration: none;
-}
-a.tag:hover .name { text-decoration: underline; text-underline-offset: 3px; }
-.name {
-  font-weight: 700; line-height: 24px; overflow: hidden;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-}
-.money { display: flex; align-items: end; justify-content: space-between; gap: 8px; }
-.price {
-  font-family: var(--price-font); font-stretch: 75%; font-weight: 700; color: var(--price);
-  font-size: 54px; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap;
-}
-.price small { font-size: 24px; margin-right: 3px; vertical-align: 18px; }
-.drop { text-align: right; line-height: 1.25; font-size: 14px; white-space: nowrap; padding-bottom: 4px; }
-.drop b { display: block; font-size: 18px; }
-.extra { font-size: 14px; line-height: 24px; display: flex; gap: 10px; }
-.rank {
-  position: absolute; top: 12px; left: 8px; min-width: 40px; padding: 4px 8px; text-align: center;
-  background: var(--panel); font: 700 22px/1.2 var(--price-font); font-variant-numeric: tabular-nums;
-}
-.rank.top { background: var(--price); color: #fff; font-size: 34px; min-width: 52px; }
-
-.empty { background: var(--panel); padding: 32px; margin-top: 24px; max-width: 640px; }
+.empty { padding: 40px 0; }
 .empty p { margin: 0 0 12px; }
-.empty button { border: 0; background: var(--tag); font-weight: 700; padding: 9px 16px; border-radius: 4px; }
-footer { margin-top: 40px; color: var(--muted); font-size: 14px; max-width: 76ch; }
-footer p { margin: 0 0 4px; }
+.empty button { color: var(--accent); font-weight: 600; }
+footer { margin-top: 72px; padding: 0 var(--side) 48px; color: var(--soft); font-size: 13px; }
+footer p { margin: 0 0 4px; max-width: 72ch; }
 
+@media (min-width: 1901px) {
+  body { font-size: 17px; }
+  h1 { font-size: 38px; }
+  .price { font-size: 25px; }
+  .was, .count, .extra, footer { font-size: 15px; }
+  .item:first-child .name { font-size: 24px; }
+  .item:first-child .price { font-size: 46px; }
+  .item:first-child .drop { font-size: 25px; }
+}
+@media (max-width: 1900px) { .deals { --columns: 6; } }
+@media (max-width: 1500px) { .deals { --columns: 5; } }
+@media (max-width: 1150px) { .deals { --columns: 4; } }
 @media (max-width: 820px) {
-  .layout { display: block; }
-  aside { padding: 16px 0 10px; position: sticky; top: 0; z-index: 2; }
-  .side { position: static; }
-  h1 { margin: 0 16px 10px; font-size: 22px; }
-  .categories { display: flex; overflow-x: auto; padding: 3px 16px; }
-  .categories button { width: auto; flex: none; min-height: 44px; align-items: center; }
-  main { padding: 18px 12px 36px; }
-  .notice { padding: 10px 16px; }
-  .sort { width: 100%; }
-  .sort button { flex: 1; padding: 10px 6px; }
-  .shelves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .item { grid-template-rows: 150px auto; }
-  .front { padding: 0 4px; }
-  .tag { padding: 8px; grid-template-rows: 48px 1fr auto; }
-  .money { display: block; }
-  .price { font-size: 42px; }
-  .drop { text-align: left; }
-  .extra { flex-wrap: wrap; gap: 0 8px; }
+  .deals { --columns: 2; gap: 28px 12px; }
+  .item:first-child { grid-row: auto; }
+  header { padding-top: 24px; }
+  h1 { font-size: 24px; }
+  .controls { display: block; margin-top: 14px; padding: 0; }
+  .categories { flex-wrap: nowrap; overflow-x: auto; gap: 22px; padding: 0 var(--side); scrollbar-width: none; }
+  .categories::-webkit-scrollbar { display: none; }
+  .sort { padding: 0 var(--side); border-top: 1px solid var(--line); }
+  .rank { top: 9px; left: 11px; }
+  main { padding-top: 18px; }
+  .item:first-child .pic { aspect-ratio: 4 / 3; }
+  .item:first-child .rank { font-size: 28px; top: 14px; left: 18px; }
 }
 </style>
 </head>
 <body>
 <p class="notice" id="notice" role="status" hidden></p>
-<div class="layout">
-  <aside><div class="side">
-    <h1>酷澎特價排行</h1>
-    <nav class="categories" id="categories" aria-label="商品類別"></nav>
-  </div></aside>
-  <main>
-    <div class="bar">
-      <div>
-        <h2 id="heading">全部特價</h2>
-        <p class="status" id="status">讀取中</p>
-      </div>
-      <div class="sort" id="sort" role="group" aria-label="排序方式">
-        <button data-sort="rank">特價排行</button>
-        <button data-sort="drop">降最多</button>
-        <button data-sort="price">價格最低</button>
-      </div>
-    </div>
-    <ol class="shelves" id="shelves"></ol>
-    <div class="empty" id="empty" hidden><p id="emptyText"></p><button id="showAll">看全部特價</button></div>
-    <footer id="footer"></footer>
-  </main>
+<header class="mast">
+  <h1>酷澎特價排行</h1>
+  <p class="status" id="status">讀取中</p>
+</header>
+<div class="controls">
+  <nav class="categories" id="categories" aria-label="商品類別"></nav>
+  <div class="sort" id="sort" role="group" aria-label="排序方式">
+    <button data-sort="rank">特價排行</button>
+    <button data-sort="drop">降最多</button>
+    <button data-sort="price">價格最低</button>
+  </div>
 </div>
+<main>
+  <ol class="deals" id="deals"></ol>
+  <div class="empty" id="empty" hidden><p id="emptyText"></p><button id="showAll">看全部特價</button></div>
+</main>
+<footer id="footer"></footer>
 <script>
 const $ = id => document.getElementById(id);
-const COLORS = ['#2f6f8f','#8a4b62','#4d7a4a','#a0622d','#5a5f94','#3c7d78','#94504a','#6b6f3a'];
+// 沒有商品圖時用的細線圖示
+const ICONS = {
+  食品飲料: 'M5 8h11v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h2a2 2 0 0 1 0 5h-2M8 3v2M12 3v2',
+  生活用品: 'M7 11h10v9H7zM12 11V6M8 6h6a2 2 0 0 1 2 2',
+  美妝保養: 'M9 12h6v8H9zM10 12V6l4-2v8',
+  保健醫療: 'M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z',
+  嬰幼兒: 'M8 10h8v8a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2zM8 10l1-3h6l1 3M11 7V4h2v3M8 14h3',
+  廚房用品: 'M5 10h14v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM2 12h3M19 12h3M4 10h16M12 10V7M10 7h4',
+  數位家電: 'M4 5h16v11H4zM9 20h6M12 16v4',
+  室內家居: 'M8 4h8l3 8H5zM12 12v8M8 20h8',
+  服飾: 'M9 4 4 7l2 4 2-1v10h8V10l2 1 2-4-5-3a3 3 0 0 1-6 0z',
+  童裝: 'M9 4 5 6l1 4 2-1v6l3 4h2l3-4V9l2 1 1-4-4-2a3 3 0 0 1-6 0z',
+  運動戶外: 'M12 5 3 19h18zM12 11l-4 8M12 11l4 8',
+  玩具休閒: 'M4 12h8v8H4zM12 12h8v8h-8zM8 4h8v8H8z',
+  文具辦公: 'm5 19 1-4L16 5l3 3L9 18zM14 7l3 3',
+  圖書影音: 'M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13C17 4 14 4.5 12 6zM12 6v13',
+  寵物: 'M12 12c-3 0-5 2.8-5 4.8S9 19.5 12 19.5s5-.7 5-2.700-2-4.800-5-4.800zM4.500 10.500a1.500 2 0 1 0 3 0 1.500 2 0 1 0-3 0M8.300 6.500a1.500 2 0 1 0 3 0 1.500 2 0 1 0-3 0M12.700 6.500a1.500 2 0 1 0 3 0 1.500 2 0 1 0-3 0M16.500 10.500a1.500 2 0 1 0 3 0 1.500 2 0 1 0-3 0',
+};
+const BOX = 'm4 8 8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8';
 const SORTS = {
   rank: (a, b) => a.rank - b.rank,
   drop: (a, b) => b.saved / b.high - a.saved / a.high || a.rank - b.rank,
@@ -157,71 +154,62 @@ const start = new URLSearchParams(location.hash.slice(1));
 let category = start.get('category') || ALL;
 let sort = SORTS[start.get('sort')] ? start.get('sort') : 'rank';
 
-function el(tag, className, text) {
+function el(tag, className, ...children) {
   const node = document.createElement(tag);
   if (className) node.className = className;
-  if (text != null) node.textContent = text;
+  node.append(...children);
   return node;
 }
 const money = n => n.toLocaleString('zh-TW');
 const clock = ts => new Date(ts * 1000).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
 
-function placeholder(deal) {
-  const box = el('div', 'box', deal.category);
-  const seed = [...deal.name].reduce((sum, ch) => sum + ch.codePointAt(0), 0);
-  box.style.setProperty('--w', 108 + seed % 5 * 14 + 'px');
-  box.style.setProperty('--h', 104 + seed % 4 * 18 + 'px');
-  box.style.setProperty('--c', COLORS[data.categories.indexOf(deal.category) % COLORS.length]);
-  return box;
+function iconOf(deal) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  path.setAttribute('d', ICONS[deal.category] || BOX);
+  svg.append(path);
+  return svg;
+}
+function picOf(deal) {
+  if (!deal.image) return iconOf(deal);
+  const img = el('img');
+  img.alt = ''; img.loading = 'lazy'; img.src = deal.image;
+  img.onerror = () => img.replaceWith(iconOf(deal));
+  return img;
 }
 
 function card(deal, position) {
-  const item = el('li', 'item');
-  const stand = el('div', 'stand');
-  if (deal.image) {
-    const img = el('img');
-    img.alt = ''; img.loading = 'lazy'; img.src = deal.image;
-    img.onerror = () => img.replaceWith(placeholder(deal));
-    stand.append(img);
-  } else stand.append(placeholder(deal));
-
-  const front = el('div', 'front');
-  const tag = el(deal.url ? 'a' : 'div', 'tag');
-  if (deal.url) { tag.href = deal.url; tag.target = '_blank'; tag.rel = 'noopener sponsored'; }
+  const node = el(deal.url ? 'a' : 'div');
+  if (deal.url) { node.href = deal.url; node.target = '_blank'; node.rel = 'noopener sponsored'; }
+  const rank = el('span', 'rank', String(position));
+  rank.setAttribute('aria-label', `第 ${position} 名`);
   const name = el('div', 'name', deal.name);
   name.title = deal.name;
-  const row = el('div', 'money');
-  const price = el('div', 'price');
-  price.append(el('small', '', '$'), money(deal.price));
-  row.append(price);
-  const drop = el('div', 'drop');
-  if (deal.drop > 0) drop.append(el('b', '', `降 ${deal.drop}%`), `曾賣 $${money(deal.high)}`);
-  row.append(drop);
-  const extra = el('div', 'extra');
-  if (deal.rocket) extra.append(el('span', '', '火箭配送'));
-  if (deal.freeShipping) extra.append(el('span', '', '免運'));
-  tag.append(name, row, extra);
-  front.append(tag);
-  const rank = el('div', 'rank' + (position <= 3 ? ' top' : ''), position);
-  rank.setAttribute('aria-label', `第 ${position} 名`);
-  item.append(rank, stand, front);
-  return item;
+  const price = el('div', 'money', el('span', 'price', `$${money(deal.price)}`));
+  if (deal.drop > 0) price.append(el('span', 'drop', `降 ${deal.drop}%`), el('span', 'was', `曾賣 $${money(deal.high)}`));
+  const extra = [category === ALL && deal.category, deal.rocket && '火箭配送', deal.freeShipping && '免運'];
+  node.append(el('div', 'pic', rank, picOf(deal)), name, price,
+    el('div', 'extra', ...extra.filter(Boolean).map(text => el('span', '', text))));
+  return el('li', 'item', node);
 }
 
 function renderCategories() {
   const counts = {};
   for (const deal of data.deals) counts[deal.category] = (counts[deal.category] || 0) + 1;
   const focused = document.activeElement?.dataset?.category;
+  const scrolled = $('categories').scrollLeft;
   $('categories').replaceChildren(...[ALL, ...data.categories].map(name => {
     const count = name === ALL ? data.deals.length : counts[name] || 0;
-    const button = el('button', '', name);
+    const button = el('button', '', name, el('span', 'count', String(count)));
     button.dataset.category = name;
     button.setAttribute('aria-pressed', name === category);
     button.disabled = !count && name !== ALL && name !== category;
-    button.append(el('span', 'count', count));
     button.onclick = () => choose(name);
     return button;
   }));
+  $('categories').scrollLeft = scrolled;
   if (focused) [...$('categories').children].find(b => b.dataset.category === focused)?.focus();
 }
 
@@ -244,9 +232,7 @@ function render() {
   for (const button of $('sort').children) button.setAttribute('aria-pressed', button.dataset.sort === sort);
 
   const deals = data.deals.filter(d => category === ALL || d.category === category).sort(SORTS[sort]);
-  $('heading').textContent = category === ALL ? '全部特價' : `${category}特價`;
-  $('shelves').replaceChildren(...deals.map((deal, i) => card(deal, i + 1)));
-
+  $('deals').replaceChildren(...deals.map((deal, i) => card(deal, i + 1)));
   $('empty').hidden = deals.length > 0;
   $('showAll').hidden = category === ALL;
   $('emptyText').textContent = category === ALL
@@ -255,15 +241,17 @@ function render() {
 
   const demo = data.mode === 'demo';
   $('notice').hidden = !demo && !data.error;
-  $('notice').classList.toggle('error', !demo);
   $('notice').textContent = demo
     ? '示範資料：商品、價格和名次都是虛構的。' + (LOCAL ? '在 .env 填入酷澎 Partners API 金鑰後，會自動換成真實特價。' : '')
     : data.error ? `這次更新沒有成功：${data.error}。下面是上次成功的資料。` : '';
-  $('footer').replaceChildren(el('p', '', '這是個人製作的網站，不是酷澎官方網站。'), ...(demo ? [] : [
-    el('p', '', '「曾賣」是這個程式近 30 天記錄到的最高價，不是酷澎標示的原價。實際價格以酷澎頁面為準。'),
-    el('p', '', '每日特價沒有附分類，部分商品的分類是依名稱推測的。'),
-    el('p', '', '商品連結是分潤連結，透過連結購買，本站可能獲得佣金，你的價格不變。'),
-  ]));
+  $('footer').replaceChildren(...[
+    '這是個人製作的網站，不是酷澎官方網站。',
+    ...(demo ? [] : [
+      '「曾賣」是這個程式近 30 天記錄到的最高價，不是酷澎標示的原價。實際價格以酷澎頁面為準。',
+      '每日特價沒有附分類，部分商品的分類是依名稱推測的。',
+      '商品連結是分潤連結，透過連結購買，本站可能獲得佣金，你的價格不變。',
+    ]),
+  ].map(text => el('p', '', text)));
 }
 
 function choose(name) { category = name; update(); scrollTo(0, 0); }
@@ -282,7 +270,6 @@ async function load() {
     changed ? render() : renderStatus();
   } catch {
     $('notice').hidden = false;
-    $('notice').classList.add('error');
     $('notice').textContent = LOCAL
       ? '連不上本機程式。請重新執行 start.bat，這一頁會自動恢復。'
       : '暫時讀不到最新資料，會自動再試。';
