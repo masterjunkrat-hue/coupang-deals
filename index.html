@@ -213,16 +213,22 @@ function renderCategories() {
   if (focused) [...$('categories').children].find(b => b.dataset.category === focused)?.focus();
 }
 
+// 不是今天的時間要帶日期：連續更新失敗或暫停時，「16:49 更新」會被當成今天的
+function stamp(ts) {
+  const date = new Date(ts * 1000);
+  if (date.toDateString() === new Date().toDateString()) return clock(ts);
+  return `${date.toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' })} ${clock(ts)}`;
+}
+
 function renderStatus() {
   const now = Date.now() / 1000;
   if (data.updated && now > data.next + 1800) {
-    const day = new Date(data.updated * 1000).toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' });
-    $('status').textContent = `${day} ${clock(data.updated)} 更新，之後還沒有新資料，價格可能已經變了`;
+    $('status').textContent = `${stamp(data.updated)} 更新，之後還沒有新資料，價格可能已經變了`;
     return;
   }
   const left = Math.max(0, Math.ceil((data.next - now) / 60));
   const next = left > 90 ? `${Math.round(left / 60)} 小時後再更新` : left ? `${left} 分鐘後再更新` : '正在更新';
-  $('status').textContent = data.updated ? `${clock(data.updated)} 更新，${next}` : `還沒有資料，${next}`;
+  $('status').textContent = data.updated ? `${stamp(data.updated)} 更新，${next}` : `還沒有資料，${next}`;
 }
 
 function render() {
